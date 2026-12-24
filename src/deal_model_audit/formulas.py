@@ -176,10 +176,11 @@ def numeric_literals(formula: str) -> list[tuple[str, int]]:
     return out
 
 
-def normalize_formula(formula: str, row: int, col: int) -> str:
+def normalize_formula(formula: str, row: int, col: int, sheet: str | None = None) -> str:
     """Convert a formula to a position-independent pattern (R1C1-like) so copies across a row compare equal."""
     body = formula[1:] if formula.startswith("=") else formula
     parts: list[str] = []
+    current_sheet = sheet
     for tok in tokenize(body):
         if tok.kind == "str":
             parts.append(tok.text)
@@ -190,6 +191,11 @@ def normalize_formula(formula: str, row: int, col: int) -> str:
             sheet = m.group("sheet") or ""
             book = m.group("book") or ""
             prefix = f"{book}{sheet}!" if (sheet or book) else ""
+            if sheet and not book and current_sheet is not None:
+                # 'Models'!E5 on sheet Models is the same reference as E5
+                sname = sheet[1:-1].replace("''", "'") if sheet.startswith("'") else sheet
+                if sname.lower() == current_sheet.lower():
+                    prefix = ""
 
             def one(cell: str) -> str:
                 mm = _CELL_RE.match(cell)

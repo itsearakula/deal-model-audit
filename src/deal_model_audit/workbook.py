@@ -31,6 +31,7 @@ class Cell:
     col: int
     value: Any  # formula string or constant
     cached: Any = None
+    font_rgb: str | None = None
 
     @property
     def address(self) -> str:
@@ -105,6 +106,7 @@ class Workbook:
     sheets: list[Sheet]
     external_links: list[str] = field(default_factory=list)
     defined_names: list[str] = field(default_factory=list)
+    defined_name_refs: list[tuple[str, str, str | None]] = field(default_factory=list)  # (name, refers_to, scope sheet or None)
     has_cached_values: bool = False
 
     @property
@@ -145,7 +147,14 @@ def load_workbook(path: str) -> Workbook:
                 val = c.value
                 if isinstance(val, ArrayFormula):
                     val = val  # keep; formula_text handles it
-                sh.cells[(c.row, c.column)] = Cell(ws.title, c.row, c.column, val, cached)
+                cell = Cell(ws.title, c.row, c.column, val, cached)
+                try:
+                    fc = c.font.color if c.font is not None else None
+                    if fc is not None and fc.type == "rgb" and isinstance(fc.rgb, str):
+                        cell.font_rgb = fc.rgb.upper()
+                except Exception:  # pragma: no cover - odd style records
+                    pass
+                sh.cells[(c.row, c.column)] = cell
                 sh.max_row = max(sh.max_row, c.row)
                 sh.max_col = max(sh.max_col, c.column)
         for r, dim in ws.row_dimensions.items():
@@ -167,8 +176,18 @@ def load_workbook(path: str) -> Workbook:
             target = str(link)
         links.append(str(target))
     names: list[str] = []
+    refs: list[tuple[str, str, str | None]] = []
     try:
         names = list(wb.defined_names.keys())
+        for n in names:
+            dn = wb.defined_names[n]
+            refs.append((n, str(dn.attr_text or ""), None))
     except Exception:  # pragma: no cover
         pass
-    return Workbook(path=path, sheets=sheets, external_links=links, defined_names=names, has_cached_values=cached_found)
+    for ws in wb.worksheets:
+        try:
+            for n in ws.defined_names.keys():
+                refs.append((n, str(ws.defined_names[n].attr_text or ""), ws.title))
+        except Exception:  # pragma: no cover
+            pass
+    return Workbook(path=path, sheets=sheets, external_links=links, defined_names=names, defined_name_refs=refs, has_cached_values=cached_found)

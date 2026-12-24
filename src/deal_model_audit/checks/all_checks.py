@@ -27,6 +27,7 @@ CHECK_INFO = {
     "hidden_sheet": "Hidden or very hidden worksheets",
     "hidden_rows_cols": "Hidden rows or columns",
     "external_link": "Links to other workbooks",
+    "broken_defined_name": "Defined names (named ranges) whose reference is #REF!",
 }
 
 # ---------------------------------------------------------------- helpers
@@ -131,9 +132,19 @@ def check_hardcoded_in_formula_region(wb: Workbook) -> list[Finding]:
                     seen.add(key)
                     label = sh.label_for_row(c.row)
                     what = f"'{label}' " if label else ""
-                    out.append(Finding("hardcoded_in_formula_row", "high", sh.name, c.address,
-                                       f"Hardcoded {c.value!r} {what}{why}",
-                                       f"value={c.value}"))
+                    sev = "high"
+                    note = f"value={c.value}"
+                    header = _column_header(sh, c)
+                    if (c.font_rgb or "") in _INPUT_FONT_RGB:
+                        sev = "low"
+                        note += "; blue input font"
+                    elif header and _INPUT_HEADER_RE.search(header):
+                        sev = "low"
+                        note += f"; in a column headed '{header}'"
+                    msg = f"Hardcoded {c.value!r} {what}{why}"
+                    if sev == "low":
+                        msg += " (looks like an input: " + note.split("; ", 1)[1] + ")"
+                    out.append(Finding("hardcoded_in_formula_row", sev, sh.name, c.address, msg, note))
     return out
 
 
@@ -169,7 +180,83 @@ def _is_year_lit(lit: str) -> bool:
         return False
 
 
+def _column_header(sh: Sheet, c: Cell) -> str | None:
+    """Nearest text cell above c in the same column (the column header)."""
+    for r in range(c.row - 1, 0, -1):
+        t = sh.get(r, c.col)
+        if t is not None and t.is_text and t.value.strip():
+            return t.value.strip()
+    return None
+
+
 # ---------------------------------------------------------------- consistency
+
+_INPUT_HEADER_RE = re.compile(
+    r"\b(inputs?|assumptions?|drivers?|ytm|yield|coupon|spread|growth rate|discount rate)\b", re.I)
+_INPUT_FONT_RGB = {"FF0000FF", "0000FFFF", "FF0070C0", "FF00B0F0", "FF1F4E79"}
+
+
+def _blank(cell: Cell | None) -> bool:
+    return cell is None or (isinstance(cell.value, str) and not cell.value.strip())
+
+
+_LABEL_RE = re.compile(r"^(?:fy\s*)?(?:(?:19|20)\d{2}\s*[ae]?|[1-4]?q\s*[1-4]|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d{0,4}|year\s*\d+|yr\s*\d+|actuals?|forecasts?|hist(?:orical)?s?|budget|base|upside|downside)$", re.I)
+
+
+def _spacer(cell: Cell | None) -> bool:
+    """A blank cell, or a spacer holding only whitespace or a period label such as 'Forecast'."""
+    if _blank(cell):
+        return True
+    return cell.is_text and bool(_LABEL_RE.match(cell.value.strip()))
+
+
+def _after_spacer(cells: list[Cell], fs: list[Cell], axis: str) -> set[int]:
+    """ids of formulas whose neighbour one step back is a blank/spacer and that follow an earlier formula.
+
+    Example: historical years in D:F, a blank column G, forecast years in H:J. H is the first forecast
+    column; it usually looks back across the gap or averages the history, so it differs on purpose.
+    """
+    idx = (lambda c: c.col) if axis == "row" else (lambda c: c.row)
+    by = {(c.row, c.col): c for c in cells}
+    ordered = sorted(fs, key=idx)
+    out: set[int] = set()
+    for i, c in enumerate(ordered):
+        if i == 0 or idx(c) - idx(ordered[i - 1]) < 2:
+            continue
+        prev_pos = idx(c) - 1
+        between = by.get((c.row, prev_pos)) if axis == "row" else by.get((prev_pos, c.col))
+        if _spacer(between):
+            out.add(id(c))
+    return out
+
+
+def _is_block_total(c: Cell, cells: list[Cell], axis: str) -> bool:
+    """True if the formula is SUM(...) of the block of cells just above it (column) or left of it (row)."""
+    f = (c.formula or "").replace(" ", "").upper()
+    m = re.match(r"^=(?:SUM|SUBTOTAL\(\d+,)\((.+?)\)\)?$", f)
+    if not f.startswith("=SUM(") and not f.startswith("=SUBTOTAL("):
+        return False
+    from openpyxl.utils.cell import coordinate_to_tuple, column_index_from_string
+    body = f[f.index("(") + 1:]
+    if f.startswith("=SUBTOTAL("):
+        body = body.split(",", 1)[1] if "," in body else ""
+    body = body.rstrip(")")
+    for part in body.split(","):
+        part = part.split("!")[-1].replace("$", "")
+        if ":" not in part:
+            continue
+        a, b = part.split(":", 1)
+        try:
+            r1, c1 = coordinate_to_tuple(a)
+            r2, c2 = coordinate_to_tuple(b)
+        except Exception:
+            continue
+        if axis == "col" and c1 == c2 == c.col and max(r1, r2) == c.row - 1:
+            return True
+        if axis == "row" and r1 == r2 == c.row and max(c1, c2) == c.col - 1:
+            return True
+    return False
+
 
 def _pattern_check(groups: dict[int, list[Cell]], axis: str, check: str, severity: str) -> list[Finding]:
     out: list[Finding] = []
@@ -177,20 +264,22 @@ def _pattern_check(groups: dict[int, list[Cell]], axis: str, check: str, severit
         fs = [c for c in cells if c.is_formula and not errors_in_formula(c.formula or "")]
         if len(fs) < 3:
             continue
-        pats = {id(c): normalize_formula(c.formula or "", c.row, c.col) for c in fs}
+        pats = {id(c): normalize_formula(c.formula or "", c.row, c.col, c.sheet) for c in fs}
         counts = Counter(pats.values())
         top, top_n = counts.most_common(1)[0]
         if len(counts) < 2 or top_n < 2 or top_n / len(fs) < 0.5:
             continue
         ordered = sorted(fs, key=lambda c: c.col if axis == "row" else c.row)
         edges = {id(ordered[0]), id(ordered[-1])}
+        edges |= _after_spacer(cells, fs, axis)  # first column after a blank spacer often differs on purpose
         for c in ordered:
             if id(c) in edges:
                 continue  # first/last formula in a line often differs on purpose (opening balance, terminal year)
             p = pats[id(c)]
             if p == top or counts[p] > 1:
                 continue  # a repeated alternative pattern is probably intentional (e.g. actuals vs forecast)
-            # edge cells often legitimately differ (opening balance, terminal year)
+            if _is_block_total(c, cells, axis):
+                continue  # a SUM total at the end of a block is supposed to differ from the block
             out.append(Finding(check, severity, c.sheet, c.address,
                                f"Formula differs from the other {top_n} formulas in its {axis}",
                                c.formula or ""))
@@ -397,6 +486,18 @@ def check_balance_sheet(wb: Workbook) -> list[Finding]:
     return out
 
 
+# ---------------------------------------------------------------- defined names
+
+def check_defined_names(wb: Workbook) -> list[Finding]:
+    out: list[Finding] = []
+    for name, refers, scope in wb.defined_name_refs:
+        if "#REF!" in (refers or "").upper():
+            where = f" (sheet '{scope}')" if scope else ""
+            out.append(Finding("broken_defined_name", "high", "defined name " + name + (f" ({scope})" if scope else ""), "",
+                               f"Defined name '{name}'{where} refers to #REF!", "=" + refers if not refers.startswith("=") else refers))
+    return out
+
+
 # ---------------------------------------------------------------- hidden / external
 
 def _ranges(nums: list[int]) -> str:
@@ -466,4 +567,5 @@ ALL_CHECKS = [
     check_hidden_sheets,
     check_hidden_rows_cols,
     check_external_links,
+    check_defined_names,
 ]

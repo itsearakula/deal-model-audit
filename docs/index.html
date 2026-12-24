@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deal-model-audit: browser demo</title>
+<meta name="description" content="Drop an Excel deal model and get an audit report. Runs entirely in your browser; the file is never uploaded.">
+<style>
+body{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;margin:0;background:#f6f7f9;color:#1d2330}
+header{background:#111827;color:#fff;padding:22px 32px}
+header h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:#cbd5e1;font-size:14px}
+header a{color:#93c5fd}
+main{padding:24px 32px;max-width:1200px}
+.privacy{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:14px}
+#drop{border:2px dashed #9ca3af;border-radius:12px;background:#fff;padding:36px;text-align:center;cursor:pointer}
+#drop.over{border-color:#2563eb;background:#eff6ff}
+#drop strong{font-size:17px}
+.samples{margin:14px 0 6px;font-size:14px}
+.samples button{margin:4px 6px 4px 0;padding:6px 12px;border:1px solid #d1d5db;border-radius:8px;background:#fff;cursor:pointer}
+.samples button:disabled,#drop.busy{opacity:.5;cursor:progress}
+#status{margin:14px 0;font-size:14px;color:#374151;white-space:pre-wrap}
+#status.err{color:#b91c1c}
+.toolbar{display:none;gap:8px;margin:10px 0}
+.toolbar button{padding:6px 12px;border:1px solid #d1d5db;border-radius:8px;background:#fff;cursor:pointer}
+iframe{display:none;width:100%;height:900px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
+footer{color:#6b7280;font-size:12px;padding:16px 32px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#f3f4f6;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>deal-model-audit: browser demo</h1>
+  <p>Hardcoded cells, broken formulas, inconsistent rows, circular references and balance sheets that don't balance.
+     <a href="https://github.com/itsearakula/deal-model-audit">Source on GitHub</a></p>
+</header>
+<main>
+  <div class="privacy"><strong>Your file never leaves your browser.</strong> The audit runs locally in this tab using
+    Python compiled to WebAssembly (<a href="https://pyodide.org/">Pyodide</a>) and the same
+    <code>deal-model-audit</code> Python package as the command-line tool. The workbook is not uploaded anywhere.
+    The page does download the Pyodide runtime, the <code>openpyxl</code> library and the audit package from
+    this site, the jsDelivr CDN and PyPI; those downloads contain no data from your file.</div>
+
+  <div id="drop" tabindex="0" role="button" aria-label="Choose an Excel file">
+    <strong>Drop an .xlsx or .xlsm file here</strong><br>or click to choose a file
+    <input id="file" type="file" accept=".xlsx,.xlsm" hidden>
+  </div>
+
+  <div class="samples">Or try a sample:
+    <button data-sample="samples/lbo_with_errors.xlsx">Synthetic LBO with planted errors</button>
+    <button data-sample="samples/dcf_with_errors.xlsx">Synthetic DCF with planted errors</button>
+    <button data-sample="samples/clean_model.xlsx">Synthetic clean model</button>
+    <button data-sample="samples/catherman_pg_three_statement_dcf.xlsx">Public 3-statement + DCF (MIT)</button>
+    <button data-sample="samples/abdullahsxd_lbo_model.xlsx">Public LBO template (MIT)</button>
+    <button data-sample="samples/abdullahsxd_three_statement_dcf.xlsx">Public 3-statement + DCF template (MIT)</button>
+  </div>
+
+  <div id="status">Loading Python in your browser… (first load downloads about 10 MB, later loads are cached)</div>
+  <div class="toolbar" id="toolbar">
+    <button id="dl-html">Download HTML report</button>
+    <button id="dl-md">Download Markdown report</button>
+    <button id="dl-json">Download JSON</button>
+  </div>
+  <iframe id="report" title="Audit report" sandbox="allow-same-origin"></iframe>
+</main>
+<footer>Flags are risks to review, not judgements about assumptions. MIT licensed.</footer>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script>
+const PKG_FILES = [
+  "deal_model_audit/__init__.py",
+  "deal_model_audit/audit.py",
+  "deal_model_audit/findings.py",
+  "deal_model_audit/formulas.py",
+  "deal_model_audit/report.py",
+  "deal_model_audit/workbook.py",
+  "deal_model_audit/checks/__init__.py",
+  "deal_model_audit/checks/all_checks.py",
+];
+const statusEl = document.getElementById("status");
+const drop = document.getElementById("drop");
+const fileInput = document.getElementById("file");
+const frame = document.getElementById("report");
+const toolbar = document.getElementById("toolbar");
+const buttons = [...document.querySelectorAll(".samples button")];
+let py = null, last = null, busy = false;
+
+function setStatus(msg, err=false){ statusEl.textContent = msg; statusEl.className = err ? "err" : ""; }
+function setBusy(b){ busy = b; buttons.forEach(x => x.disabled = b); drop.classList.toggle("busy", b); }
+
+async function boot(){
+  try {
+    py = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/" });
+    setStatus("Loading openpyxl…");
+    await py.loadPackage("micropip");
+    await py.pyimport("micropip").install("openpyxl");
+    setStatus("Loading deal-model-audit…");
+    py.FS.mkdirTree("/pkg/deal_model_audit/checks");
+    for (const f of PKG_FILES) {
+      const res = await fetch("pkg/" + f);
+      if (!res.ok) throw new Error("could not load pkg/" + f);
+      py.FS.writeFile("/pkg/" + f, await res.text());
+    }
+    py.runPython("import sys; sys.path.insert(0, '/pkg')\nfrom deal_model_audit import audit\nfrom deal_model_audit.report import to_html, to_markdown, to_json");
+    setStatus("Ready. Drop an .xlsx file or pick a sample.");
+    window.__dmaReady = true;
+  } catch (e) {
+    setStatus("Could not start Python in the browser: " + e, true);
+  }
+}
+
+async function runAudit(bytes, name){
+  if (!py || !window.__dmaReady) { setStatus("Still loading Python, please wait a moment and try again.", true); return; }
+  if (busy) return;
+  if (!/\.(xlsx|xlsm)$/i.test(name)) { setStatus("Please choose an .xlsx or .xlsm file. (.xls and .xlsb are not supported.)", true); return; }
+  setBusy(true);
+  setStatus("Auditing " + name + "…");
+  const t0 = performance.now();
+  try {
+    py.FS.writeFile("/tmp/input.xlsx", new Uint8Array(bytes));
+    py.globals.set("_name", name);
+    const out = py.runPython(`
+import json
+_r = audit("/tmp/input.xlsx")
+_r.path = _name
+json.dumps({"html": to_html(_r), "md": to_markdown(_r), "json": to_json(_r),
+            "n": len(_r.findings), "counts": _r.counts})
+`);
+    last = JSON.parse(out);
+    last.name = name;
+    frame.srcdoc = last.html;
+    frame.style.display = "block";
+    toolbar.style.display = "flex";
+    const c = last.counts;
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    setStatus(name + ": " + last.n + " findings (" + c.critical + " critical, " + c.high + " high, " +
+              c.medium + " medium, " + c.low + " low) in " + secs + " s. Processed in your browser.");
+    window.__dmaLast = { name, n: last.n, counts: c, json: last.json };
+  } catch (e) {
+    setStatus("Could not audit " + name + ": " + String(e).split("\n").filter(Boolean).slice(-1)[0], true);
+    frame.style.display = "none";
+    toolbar.style.display = "none";
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function handleFile(file){
+  if (!file) return;
+  runAudit(await file.arrayBuffer(), file.name);
+}
+
+drop.addEventListener("click", () => fileInput.click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
+fileInput.addEventListener("change", () => handleFile(fileInput.files[0]));
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => handleFile(e.dataTransfer.files[0]));
+window.addEventListener("dragover", e => e.preventDefault());
+window.addEventListener("drop", e => e.preventDefault());
+
+buttons.forEach(b => b.addEventListener("click", async () => {
+  const p = b.dataset.sample;
+  try {
+    const res = await fetch(p);
+    if (!res.ok) throw new Error("sample not found");
+    runAudit(await res.arrayBuffer(), p.split("/").pop());
+  } catch (e) { setStatus("Could not load sample: " + e, true); }
+}));
+
+function download(text, filename, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const stem = n => n.replace(/\.xls[xm]$/i, "");
+document.getElementById("dl-html").onclick = () => last && download(last.html, stem(last.name) + "-audit.html", "text/html");
+document.getElementById("dl-md").onclick = () => last && download(last.md, stem(last.name) + "-audit.md", "text/markdown");
+document.getElementById("dl-json").onclick = () => last && download(last.json, stem(last.name) + "-audit.json", "application/json");
+
+boot();
+</script>
+</body>
+</html>

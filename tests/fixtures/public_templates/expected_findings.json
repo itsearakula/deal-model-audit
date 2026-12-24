@@ -1,0 +1,365 @@
+{
+ "abdullahsxd_lbo_model.xlsx": {
+  "counts": {
+   "critical": 0,
+   "high": 0,
+   "medium": 0,
+   "low": 13,
+   "info": 0
+  },
+  "findings": [
+   [
+    "magic_number",
+    "low",
+    "LBO!C4"
+   ],
+   [
+    "magic_number",
+    "low",
+    "LBO!D4"
+   ],
+   [
+    "magic_number",
+    "low",
+    "LBO!E4"
+   ],
+   [
+    "magic_number",
+    "low",
+    "LBO!F4"
+   ],
+   [
+    "magic_number",
+    "low",
+    "LBO!C5"
+   ],
+   [
+    "magic_number",
+    "low",
+    "LBO!D5"
+   ],
+   [
+    "magic_number",
+    "low",
+    "LBO!E5"
+   ],
+   [
+    "magic_number",
+    "low",
+    "LBO!F5"
+   ],
+   [
+    "magic_number",
+    "low",
+    "LBO!B7"
+   ],
+   [
+    "magic_number",
+    "low",
+    "LBO!C7"
+   ],
+   [
+    "magic_number",
+    "low",
+    "LBO!D7"
+   ],
+   [
+    "magic_number",
+    "low",
+    "LBO!E7"
+   ],
+   [
+    "magic_number",
+    "low",
+    "LBO!F7"
+   ]
+  ]
+ },
+ "abdullahsxd_three_statement_dcf.xlsx": {
+  "counts": {
+   "critical": 0,
+   "high": 0,
+   "medium": 0,
+   "low": 7,
+   "info": 0
+  },
+  "findings": [
+   [
+    "magic_number",
+    "low",
+    "Checks!A8"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Checks!B8"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Checks!C8"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Checks!D8"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Checks!E8"
+   ],
+   [
+    "magic_number",
+    "low",
+    "DCF!D20"
+   ],
+   [
+    "magic_number",
+    "low",
+    "DCF!F20"
+   ]
+  ]
+ },
+ "catherman_pg_three_statement_dcf.xlsx": {
+  "counts": {
+   "critical": 0,
+   "high": 25,
+   "medium": 3,
+   "low": 18,
+   "info": 0
+  },
+  "findings": [
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!O307"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!P307"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!O308"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!P308"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!O309"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!P309"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!O310"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!P310"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!O311"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!P311"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!O312"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!P312"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!O313"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!P313"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!O314"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!P314"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!O315"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!P315"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!O316"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!P316"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!O317"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!P317"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!O318"
+   ],
+   [
+    "broken_formula",
+    "high",
+    "Beta computation!P318"
+   ],
+   [
+    "broken_defined_name",
+    "high",
+    "defined name DCF_analysis_test"
+   ],
+   [
+    "circular_reference",
+    "medium",
+    "BAL Hist Forecast!H13"
+   ],
+   [
+    "circular_reference",
+    "medium",
+    "BAL Hist Forecast!I13"
+   ],
+   [
+    "circular_reference",
+    "medium",
+    "BAL Hist Forecast!J13"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Balance Sheet!B3"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Debt details!C5"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Football Field!K3"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Football Field!K4"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Football Field!K5"
+   ],
+   [
+    "magic_number",
+    "low",
+    "IS Hist Forecast!H24"
+   ],
+   [
+    "magic_number",
+    "low",
+    "IS Hist Forecast!I24"
+   ],
+   [
+    "magic_number",
+    "low",
+    "IS Hist Forecast!J24"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Multiple Valuation!B23"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Multiple Valuation!B39"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Multiple Valuation!B55"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Multiple Valuation!B71"
+   ],
+   [
+    "hardcoded_in_formula_row",
+    "low",
+    "MV Debt and Weighted YTM (Rd)!J33"
+   ],
+   [
+    "hardcoded_in_formula_row",
+    "low",
+    "MV Debt and Weighted YTM (Rd)!J39"
+   ],
+   [
+    "hardcoded_in_formula_row",
+    "low",
+    "MV Debt and Weighted YTM (Rd)!J40"
+   ],
+   [
+    "magic_number",
+    "low",
+    "Required return equity, (Re)!B9"
+   ],
+   [
+    "magic_number",
+    "low",
+    "WACC_growth_HARDCODE!E9"
+   ],
+   [
+    "magic_number",
+    "low",
+    "WACC_growth_HARDCODE!E10"
+   ]
+  ]
+ }
+}
