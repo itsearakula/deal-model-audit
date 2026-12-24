@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deal-model-audit"
+version = "0.1.0"
+description = "One-command audit of Excel deal and financial models: hardcoded cells, broken formulas, inconsistent rows, circular refs and balance sheets that don't balance."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Srinal Earakula" }]
+keywords = ["excel", "financial-model", "lbo", "dcf", "audit", "openpyxl"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Office/Business :: Financial :: Spreadsheet",
+]
+dependencies = ["openpyxl>=3.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5"]
+
+[project.urls]
+Homepage = "https://github.com/itsearakula/deal-model-audit"
+
+[project.scripts]
+deal-model-audit = "deal_model_audit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

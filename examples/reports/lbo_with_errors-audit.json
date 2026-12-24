@@ -1,0 +1,130 @@
+{
+  "file": "examples/lbo_with_errors.xlsx",
+  "sheets": [
+    "Assumptions",
+    "IS",
+    "BS",
+    "Debt",
+    "Returns",
+    "Adjustments"
+  ],
+  "cells": 200,
+  "formula_cells": 120,
+  "counts": {
+    "critical": 3,
+    "high": 5,
+    "medium": 2,
+    "low": 2,
+    "info": 0
+  },
+  "findings": [
+    {
+      "check": "broken_sheet_ref",
+      "severity": "critical",
+      "sheet": "BS",
+      "cell": "E4",
+      "message": "Formula references missing sheet 'Old BS'",
+      "detail": "='Old BS'!E4",
+      "location": "BS!E4"
+    },
+    {
+      "check": "balance_sheet_imbalance",
+      "severity": "critical",
+      "sheet": "BS",
+      "cell": "G10",
+      "message": "Balance sheet off by 186.411: total assets 815.2759 vs total liabilities + equity 1,001.6869",
+      "detail": "Total assets at G6, total L+E at G10",
+      "location": "BS!G10"
+    },
+    {
+      "check": "broken_formula",
+      "severity": "critical",
+      "sheet": "IS",
+      "cell": "H10",
+      "message": "Formula contains #REF!",
+      "detail": "=H8-H9+#ref!",
+      "location": "IS!H10"
+    },
+    {
+      "check": "inconsistent_row_formula",
+      "severity": "high",
+      "sheet": "BS",
+      "cell": "E4",
+      "message": "Formula differs from the other 4 formulas in its row",
+      "detail": "='Old BS'!E4",
+      "location": "BS!E4"
+    },
+    {
+      "check": "inconsistent_row_formula",
+      "severity": "high",
+      "sheet": "BS",
+      "cell": "G6",
+      "message": "Formula differs from the other 5 formulas in its row",
+      "detail": "=G3+G5",
+      "location": "BS!G6"
+    },
+    {
+      "check": "hardcoded_in_formula_row",
+      "severity": "high",
+      "sheet": "IS",
+      "cell": "F3",
+      "message": "Hardcoded 1400 'Revenue' between formulas in the same row",
+      "detail": "value=1400",
+      "location": "IS!F3"
+    },
+    {
+      "check": "inconsistent_row_formula",
+      "severity": "high",
+      "sheet": "IS",
+      "cell": "G5",
+      "message": "Formula differs from the other 5 formulas in its row",
+      "detail": "=G4*Assumptions!$C$5",
+      "location": "IS!G5"
+    },
+    {
+      "check": "broken_formula",
+      "severity": "high",
+      "sheet": "Returns",
+      "cell": "D8",
+      "message": "Formula evaluates to #DIV/0! (cached value)",
+      "detail": "=C7/(C3-C3)",
+      "location": "Returns!D8"
+    },
+    {
+      "check": "hidden_sheet",
+      "severity": "medium",
+      "sheet": "Adjustments",
+      "cell": "",
+      "message": "Sheet 'Adjustments' is hidden (2 non-empty cells)",
+      "detail": "",
+      "location": "Adjustments"
+    },
+    {
+      "check": "external_link",
+      "severity": "medium",
+      "sheet": "Returns",
+      "cell": "C9",
+      "message": "Formula links to another workbook",
+      "detail": "=[1]Comps!B4",
+      "location": "Returns!C9"
+    },
+    {
+      "check": "hidden_rows_cols",
+      "severity": "low",
+      "sheet": "BS",
+      "cell": "D:D",
+      "message": "Hidden columns: D",
+      "detail": "",
+      "location": "BS!D:D"
+    },
+    {
+      "check": "hidden_rows_cols",
+      "severity": "low",
+      "sheet": "Debt",
+      "cell": "7:7",
+      "message": "Hidden rows: 7",
+      "detail": "",
+      "location": "Debt!7:7"
+    }
+  ]
+}

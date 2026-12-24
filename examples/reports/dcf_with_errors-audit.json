@@ -1,0 +1,298 @@
+{
+  "file": "examples/dcf_with_errors.xlsx",
+  "sheets": [
+    "Assumptions",
+    "DCF",
+    "Support"
+  ],
+  "cells": 89,
+  "formula_cells": 54,
+  "counts": {
+    "critical": 2,
+    "high": 3,
+    "medium": 4,
+    "low": 22,
+    "info": 0
+  },
+  "findings": [
+    {
+      "check": "broken_formula",
+      "severity": "critical",
+      "sheet": "DCF",
+      "cell": "D8",
+      "message": "Formula contains #REF!",
+      "detail": "=#ref!*0.05",
+      "location": "DCF!D8"
+    },
+    {
+      "check": "broken_sheet_ref",
+      "severity": "critical",
+      "sheet": "DCF",
+      "cell": "C15",
+      "message": "Formula references missing sheet 'WACC Build'",
+      "detail": "=G10*(1+Assumptions!$C$4)/('WACC Build'!C3-Assumptions!$C$4)",
+      "location": "DCF!C15"
+    },
+    {
+      "check": "hardcoded_in_formula_row",
+      "severity": "high",
+      "sheet": "DCF",
+      "cell": "E3",
+      "message": "Hardcoded 585 'Revenue' between formulas in the same row",
+      "detail": "value=585",
+      "location": "DCF!E3"
+    },
+    {
+      "check": "inconsistent_row_formula",
+      "severity": "high",
+      "sheet": "DCF",
+      "cell": "F6",
+      "message": "Formula differs from the other 4 formulas in its row",
+      "detail": "=F4+F5",
+      "location": "DCF!F6"
+    },
+    {
+      "check": "inconsistent_row_formula",
+      "severity": "high",
+      "sheet": "DCF",
+      "cell": "F11",
+      "message": "Formula differs from the other 3 formulas in its row",
+      "detail": "=E11",
+      "location": "DCF!F11"
+    },
+    {
+      "check": "external_link",
+      "severity": "medium",
+      "sheet": "",
+      "cell": "",
+      "message": "Workbook links to external file: ../Budget.xlsx",
+      "detail": "",
+      "location": ""
+    },
+    {
+      "check": "external_link",
+      "severity": "medium",
+      "sheet": "Assumptions",
+      "cell": "C8",
+      "message": "Formula links to another workbook",
+      "detail": "=[1]Plan!C3",
+      "location": "Assumptions!C8"
+    },
+    {
+      "check": "circular_reference",
+      "severity": "medium",
+      "sheet": "DCF",
+      "cell": "C19",
+      "message": "Circular reference: 1 cell(s) depend on each other: DCF!C19",
+      "detail": "Intentional if the workbook uses iterative calculation (e.g. interest on average debt).",
+      "location": "DCF!C19"
+    },
+    {
+      "check": "hidden_sheet",
+      "severity": "medium",
+      "sheet": "Support",
+      "cell": "",
+      "message": "Sheet 'Support' is hidden (1 non-empty cells)",
+      "detail": "",
+      "location": "Support"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "D3",
+      "message": "Formula contains hardcoded constant 1.07",
+      "detail": "=C3*1.07",
+      "location": "DCF!D3"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "F3",
+      "message": "Formula contains hardcoded constant 1.07",
+      "detail": "=E3*1.07",
+      "location": "DCF!F3"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "G3",
+      "message": "Formula contains hardcoded constant 1.07",
+      "detail": "=F3*1.07",
+      "location": "DCF!G3"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "C4",
+      "message": "Formula contains hardcoded constant 0.22",
+      "detail": "=C3*0.22",
+      "location": "DCF!C4"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "D4",
+      "message": "Formula contains hardcoded constant 0.22",
+      "detail": "=D3*0.22",
+      "location": "DCF!D4"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "E4",
+      "message": "Formula contains hardcoded constant 0.22",
+      "detail": "=E3*0.22",
+      "location": "DCF!E4"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "F4",
+      "message": "Formula contains hardcoded constant 0.22",
+      "detail": "=F3*0.22",
+      "location": "DCF!F4"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "G4",
+      "message": "Formula contains hardcoded constant 0.22",
+      "detail": "=G3*0.22",
+      "location": "DCF!G4"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "C7",
+      "message": "Formula contains hardcoded constant 0.04",
+      "detail": "=C3*0.04",
+      "location": "DCF!C7"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "D7",
+      "message": "Formula contains hardcoded constant 0.04",
+      "detail": "=D3*0.04",
+      "location": "DCF!D7"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "E7",
+      "message": "Formula contains hardcoded constant 0.04",
+      "detail": "=E3*0.04",
+      "location": "DCF!E7"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "F7",
+      "message": "Formula contains hardcoded constant 0.04",
+      "detail": "=F3*0.04",
+      "location": "DCF!F7"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "G7",
+      "message": "Formula contains hardcoded constant 0.04",
+      "detail": "=G3*0.04",
+      "location": "DCF!G7"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "C8",
+      "message": "Formula contains hardcoded constant 0.05",
+      "detail": "=-C3*0.05",
+      "location": "DCF!C8"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "E8",
+      "message": "Formula contains hardcoded constant 0.05",
+      "detail": "=-E3*0.05",
+      "location": "DCF!E8"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "F8",
+      "message": "Formula contains hardcoded constant 0.05",
+      "detail": "=-F3*0.05",
+      "location": "DCF!F8"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "G8",
+      "message": "Formula contains hardcoded constant 0.05",
+      "detail": "=-G3*0.05",
+      "location": "DCF!G8"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "C9",
+      "message": "Formula contains hardcoded constant 0.01",
+      "detail": "=-C3*0.01",
+      "location": "DCF!C9"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "D9",
+      "message": "Formula contains hardcoded constant 0.01",
+      "detail": "=-D3*0.01",
+      "location": "DCF!D9"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "E9",
+      "message": "Formula contains hardcoded constant 0.01",
+      "detail": "=-E3*0.01",
+      "location": "DCF!E9"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "F9",
+      "message": "Formula contains hardcoded constant 0.01",
+      "detail": "=-F3*0.01",
+      "location": "DCF!F9"
+    },
+    {
+      "check": "magic_number",
+      "severity": "low",
+      "sheet": "DCF",
+      "cell": "G9",
+      "message": "Formula contains hardcoded constant 0.01",
+      "detail": "=-G3*0.01",
+      "location": "DCF!G9"
+    }
+  ]
+}

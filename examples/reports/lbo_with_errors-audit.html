@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>deal-model-audit: lbo_with_errors.xlsx</title>
+<style>
+body{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;margin:0;background:#f6f7f9;color:#1d2330}
+header{background:#111827;color:#fff;padding:22px 32px}
+header h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:#cbd5e1;font-size:14px}
+main{padding:24px 32px;max-width:1200px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.card{background:#fff;border-radius:10px;padding:12px 18px;min-width:110px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.card .n{font-size:26px;font-weight:700}.card .l{font-size:12px;text-transform:uppercase;color:#6b7280}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid #eef0f3;font-size:14px;vertical-align:top}
+th{background:#f0f2f5;font-size:12px;text-transform:uppercase;color:#4b5563}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#f3f4f6;padding:1px 5px;border-radius:4px}
+.sev{font-weight:700;text-transform:uppercase;font-size:11.5px;padding:2px 8px;border-radius:999px;color:#fff}
+.critical{background:#b91c1c}.high{background:#ea580c}.medium{background:#ca8a04}.low{background:#0891b2}.info{background:#6b7280}
+.loc{white-space:nowrap;font-family:ui-monospace,Menlo,Consolas,monospace}
+footer{color:#6b7280;font-size:12px;padding:16px 32px}
+details{margin-top:22px}summary{cursor:pointer;font-weight:600}
+</style></head>
+<body><header><h1>deal-model-audit report: lbo_with_errors.xlsx</h1>
+<p>6 sheets · 200 cells · 120 formulas · 12 findings · 2026-12-25 03:11 IST</p></header>
+<main><div class="cards"><div class="card"><div class="n">3</div><div class="l">critical</div></div><div class="card"><div class="n">5</div><div class="l">high</div></div><div class="card"><div class="n">2</div><div class="l">medium</div></div><div class="card"><div class="n">2</div><div class="l">low</div></div><div class="card"><div class="n">0</div><div class="l">info</div></div></div>
+<table><thead><tr><th>Severity</th><th>Check</th><th>Location</th><th>Finding</th></tr></thead>
+<tbody><tr><td><span class="sev critical">critical</span></td><td>broken_sheet_ref</td><td class="loc">BS!E4</td><td>Formula references missing sheet &#x27;Old BS&#x27;<br><code>=&#x27;Old BS&#x27;!E4</code></td></tr><tr><td><span class="sev critical">critical</span></td><td>balance_sheet_imbalance</td><td class="loc">BS!G10</td><td>Balance sheet off by 186.411: total assets 815.2759 vs total liabilities + equity 1,001.6869</td></tr><tr><td><span class="sev critical">critical</span></td><td>broken_formula</td><td class="loc">IS!H10</td><td>Formula contains #REF!<br><code>=H8-H9+#ref!</code></td></tr><tr><td><span class="sev high">high</span></td><td>inconsistent_row_formula</td><td class="loc">BS!E4</td><td>Formula differs from the other 4 formulas in its row<br><code>=&#x27;Old BS&#x27;!E4</code></td></tr><tr><td><span class="sev high">high</span></td><td>inconsistent_row_formula</td><td class="loc">BS!G6</td><td>Formula differs from the other 5 formulas in its row<br><code>=G3+G5</code></td></tr><tr><td><span class="sev high">high</span></td><td>hardcoded_in_formula_row</td><td class="loc">IS!F3</td><td>Hardcoded 1400 &#x27;Revenue&#x27; between formulas in the same row</td></tr><tr><td><span class="sev high">high</span></td><td>inconsistent_row_formula</td><td class="loc">IS!G5</td><td>Formula differs from the other 5 formulas in its row<br><code>=G4*Assumptions!$C$5</code></td></tr><tr><td><span class="sev high">high</span></td><td>broken_formula</td><td class="loc">Returns!D8</td><td>Formula evaluates to #DIV/0! (cached value)<br><code>=C7/(C3-C3)</code></td></tr><tr><td><span class="sev medium">medium</span></td><td>hidden_sheet</td><td class="loc">Adjustments</td><td>Sheet &#x27;Adjustments&#x27; is hidden (2 non-empty cells)</td></tr><tr><td><span class="sev medium">medium</span></td><td>external_link</td><td class="loc">Returns!C9</td><td>Formula links to another workbook<br><code>=[1]Comps!B4</code></td></tr><tr><td><span class="sev low">low</span></td><td>hidden_rows_cols</td><td class="loc">BS!D:D</td><td>Hidden columns: D</td></tr><tr><td><span class="sev low">low</span></td><td>hidden_rows_cols</td><td class="loc">Debt!7:7</td><td>Hidden rows: 7</td></tr></tbody></table>
+<details><summary>Checks run</summary><ul><li><code>broken_formula</code>: Formulas containing #REF!, or cells showing #DIV/0!, #VALUE!, #NAME?, #N/A and other Excel errors</li><li><code>broken_sheet_ref</code>: Formulas pointing at a sheet that does not exist in the workbook</li><li><code>hardcoded_in_formula_row</code>: Typed-in numbers sitting between formulas in the same row</li><li><code>magic_number</code>: Numeric constants typed inside formulas instead of referenced from an assumptions cell</li><li><code>inconsistent_row_formula</code>: A formula that breaks the pattern of the other formulas in its row</li><li><code>inconsistent_column_formula</code>: A formula that breaks the pattern of the other formulas in its column</li><li><code>circular_reference</code>: Cells that depend on themselves, directly or through a chain</li><li><code>balance_sheet_imbalance</code>: Total assets not equal to total liabilities plus equity</li><li><code>hidden_sheet</code>: Hidden or very hidden worksheets</li><li><code>hidden_rows_cols</code>: Hidden rows or columns</li><li><code>external_link</code>: Links to other workbooks</li></ul></details></main>
+<footer>Flags are risks to review, not judgements about assumptions. Generated by deal-model-audit.</footer>
+</body></html>
